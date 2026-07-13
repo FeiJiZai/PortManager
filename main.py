@@ -264,7 +264,7 @@ class MainWindow(QMainWindow, _ToastMixin):
         self._interval_combo.setFixedWidth(55)
         toolbar.addWidget(self._interval_combo)
 
-        self._manual_refresh_btn = QPushButton("立即刷新 (F5)")
+        self._manual_refresh_btn = QPushButton("刷新查找 (F5)")
         self._manual_refresh_btn.setMinimumWidth(100)
         toolbar.addWidget(self._manual_refresh_btn)
 
@@ -332,6 +332,8 @@ class MainWindow(QMainWindow, _ToastMixin):
 
         # ---- Status bar ----
         self.setStatusBar(QStatusBar())
+        self._count_label = QLabel("共 0 个连接")
+        self.statusBar().addWidget(self._count_label)
         self._last_update_label = QLabel("最后更新: —")
         self.statusBar().addPermanentWidget(self._last_update_label)
 
@@ -349,6 +351,7 @@ class MainWindow(QMainWindow, _ToastMixin):
         self._refresh_timer = QTimer(self)
         self._refresh_timer.timeout.connect(self._on_timer_tick)  # type: ignore[attr-defined]
         self._update_timer_interval()
+        self._refresh_timer.start()  # actually start the timer
 
     def _connect_signals(self) -> None:
         """Wire up UI signals."""
@@ -367,6 +370,8 @@ class MainWindow(QMainWindow, _ToastMixin):
         text = self._interval_combo.currentText()
         ms = int(text.rstrip("s")) * 1000
         self._refresh_timer.setInterval(ms)
+        if self._auto_refresh_enabled:
+            self._refresh_timer.start()  # restart with new interval
 
     def _on_timer_tick(self) -> None:
         if not self._auto_refresh_enabled:
@@ -377,6 +382,10 @@ class MainWindow(QMainWindow, _ToastMixin):
 
     def _on_auto_toggled(self, checked: bool) -> None:
         self._auto_refresh_enabled = checked
+        if checked:
+            self._refresh_timer.start()
+        else:
+            self._refresh_timer.stop()
 
     def _on_interval_changed(self, _text: str) -> None:
         self._update_timer_interval()
@@ -401,13 +410,11 @@ class MainWindow(QMainWindow, _ToastMixin):
         # Diff-update the model
         self.model().refresh(filtered)
 
-        # Update timestamp
+        # Update timestamp (right side) and count (left side)
         import time
         ts = time.strftime("%H:%M:%S")
+        self._count_label.setText(f"共 {len(filtered)} 个连接")
         self._last_update_label.setText(f"最后更新: {ts}")
-        self.statusBar().showMessage(
-            f"共 {len(filtered)} 个连接 (总计 {len(conns)} 个)", 3000
-        )
 
     def _apply_filter(self, conns: list[psutil._common.sconn]) -> list[psutil._common.sconn]:
         text = self._search_input.text().strip()
