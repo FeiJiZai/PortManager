@@ -20,7 +20,7 @@ from typing import Any
 import psutil
 import qasync
 from PySide6.QtCore import QTimer, Qt, Signal
-from PySide6.QtGui import QAction, QCloseEvent, QFont, QKeySequence
+from PySide6.QtGui import QAction, QCloseEvent, QFont, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -612,6 +612,11 @@ def main() -> None:
     app = QApplication(sys.argv)
     app.setApplicationName("PortManager")
     app.setApplicationVersion("0.1.0")
+
+    # Window icon (also used by Windows taskbar / Alt+Tab)
+    _icon_path = Path(__file__).resolve().parent / "assets" / "icon.png"
+    if _icon_path.exists():
+        app.setWindowIcon(QIcon(str(_icon_path)))
 
     # Font
     font = QFont("Microsoft YaHei", 9)
