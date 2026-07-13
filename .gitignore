@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# IDE
+.vscode/
+.idea/
+
+# Logs (written to %LOCALAPPDATA%, but also in-tree during dev)
+*.log
+
+# PyInstaller
+*.spec
+build/
+dist/
+
+# OS
+Thumbs.db
+Desktop.ini
