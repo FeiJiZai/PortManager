@@ -16,8 +16,7 @@ wheels/
 # Logs (written to %LOCALAPPDATA%, but also in-tree during dev)
 *.log
 
-# PyInstaller
-*.spec
+# PyInstaller (keep .spec for reproducible builds)
 build/
 dist/
 
