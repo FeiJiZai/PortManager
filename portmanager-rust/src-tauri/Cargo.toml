@@ -1,6 +1,6 @@
 [package]
 name = "portmanager"
-version = "0.1.0"
+version = "0.2.0"
 description = "Windows 端口监控 GUI — 实时扫描、进程管理"
 authors = ["PortManager"]
 edition = "2021"
